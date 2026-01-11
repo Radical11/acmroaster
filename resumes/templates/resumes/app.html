@@ -1,0 +1,174 @@
+{% extends "resumes/base.html" %}
+{% block title %}App · Resume Roaster{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Resumes</h1>
+    <p style="margin-top:10px;max-width:460px;">Upload and manage the resumes you want to roast. API key and roasting live on their own pages for a calmer flow.</p>
+
+    <div class="two-col" style="margin-top:24px;">
+        <section>
+            <h2 style="font-size:16px;">New resume</h2>
+            <p style="margin-top:6px;max-width:420px;">Paste your resume text and we’ll keep it tied to your account only.</p>
+
+            <form id="resume-form" style="margin-top:16px;display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <div style="flex:1 1 140px;">
+                        <div class="field-label">Name</div>
+                        <input id="resume-name" class="field-input" type="text" placeholder="Jane Doe" />
+                    </div>
+                    <div style="flex:1 1 160px;">
+                        <div class="field-label">Email</div>
+                        <input id="resume-email" class="field-input" type="email" placeholder="jane@example.com" />
+                    </div>
+                </div>
+                <div>
+                    <div class="field-label">Resume text</div>
+                    <textarea id="resume-text" class="field-input field-textarea" maxlength="5000" placeholder="Paste your resume here (plain text)…"></textarea>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <button type="submit" class="btn-sm btn-primary">Save resume</button>
+                    <div id="resume-helper" class="helper-text">Saved resumes will appear on the right.</div>
+                </div>
+                <div id="resume-error" class="error-text"></div>
+            </form>
+        </section>
+
+        <section>
+            <h2 style="font-size:16px;">Your resumes</h2>
+            <p style="margin-top:6px;max-width:360px;">Pick any of these later on the <a href="{% url 'app_roast' %}" style="color:#a5b4fc;">Roast</a> page.</p>
+
+            <div style="margin-top:14px;border-radius:var(--radius-md);border:1px solid #e5e7eb;padding:10px 10px 9px;background:#f9fafb;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+                    <span>Saved resumes</span>
+                    <button type="button" class="btn-sm btn-secondary" id="btn-refresh-resumes">Refresh</button>
+                </div>
+                <div id="resume-list" style="margin-top:10px;max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function() {
+        const API_BASE = '/api';
+        const token = localStorage.getItem('rr_token');
+        if (!token) {
+            window.location.href = '{% url 'login_page' %}';
+            return;
+        }
+
+        const form = document.getElementById('resume-form');
+        const nameInput = document.getElementById('resume-name');
+        const emailInput = document.getElementById('resume-email');
+        const textInput = document.getElementById('resume-text');
+        const helper = document.getElementById('resume-helper');
+        const errorEl = document.getElementById('resume-error');
+        const listEl = document.getElementById('resume-list');
+        const btnRefresh = document.getElementById('btn-refresh-resumes');
+
+        function api(path, options) {
+            const headers = Object.assign({
+                'Content-Type': 'application/json',
+                'Authorization': 'Token ' + token,
+            }, options && options.headers || {});
+            return fetch(API_BASE + path, Object.assign({}, options, { headers }))
+                .then(async (resp) => {
+                    const data = await resp.json().catch(() => null);
+                    if (!resp.ok) {
+                        throw new Error(data && (data.error || JSON.stringify(data)) || 'Request failed');
+                    }
+                    return data;
+                });
+        }
+
+        function renderResumes(list) {
+            listEl.innerHTML = '';
+            if (!list.length) {
+                const div = document.createElement('div');
+                div.textContent = 'No resumes yet. Save one on the left to get started.';
+                div.style.fontSize = '12px';
+                div.style.color = 'var(--muted)';
+                listEl.appendChild(div);
+                return;
+            }
+            list.forEach((resume) => {
+                const card = document.createElement('div');
+                card.style.border = '1px solid #e5e7eb';
+                card.style.borderRadius = '12px';
+                card.style.padding = '8px 9px';
+                card.style.background = '#ffffff';
+                card.style.display = 'flex';
+                card.style.flexDirection = 'column';
+                card.style.gap = '4px';
+
+                const title = document.createElement('div');
+                title.textContent = resume.name + ' · ' + resume.email;
+                title.style.fontSize = '12px';
+                title.style.fontWeight = '500';
+
+                const meta = document.createElement('div');
+                meta.style.fontSize = '11px';
+                meta.style.color = 'var(--muted)';
+                const dt = new Date(resume.uploaded_at);
+                meta.textContent = 'Saved ' + dt.toLocaleString();
+
+                card.appendChild(title);
+                card.appendChild(meta);
+                listEl.appendChild(card);
+            });
+        }
+
+        function showError(msg) {
+            errorEl.textContent = msg || '';
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            showError('');
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const text = textInput.value.trim();
+            if (!name || !email || !text) {
+                showError('Name, email and resume text are required.');
+                return;
+            }
+            const btn = form.querySelector('button[type="submit"]');
+            const original = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+            api('/resumes/', { method: 'POST', body: JSON.stringify({ name, email, resume_text: text }) })
+                .then(() => api('/resumes/'))
+                .then((data) => {
+                    textInput.value = '';
+                    helper.textContent = 'Saved. Your resume is now in the list.';
+                    renderResumes(data);
+                })
+                .catch((err) => {
+                    showError(err.message || 'Failed to save resume.');
+                })
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.textContent = original;
+                });
+        });
+
+        btnRefresh.addEventListener('click', function() {
+            api('/resumes/')
+                .then(renderResumes)
+                .catch(() => {
+                    listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">Failed to load resumes.</div>';
+                });
+        });
+
+        // Initial load
+        api('/resumes/')
+            .then(renderResumes)
+            .catch(() => {
+                listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">Failed to load resumes.</div>';
+            });
+    })();
+</script>
+{% endblock %}

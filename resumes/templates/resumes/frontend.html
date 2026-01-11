@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Resume Roaster</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        :root {
+            --bg: #050816;
+            --bg-soft: #0f172a;
+            --accent: #6366f1;
+            --accent-soft: rgba(99, 102, 241, 0.15);
+            --accent-strong: #4f46e5;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --danger: #f97373;
+            --border: rgba(148, 163, 184, 0.2);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-soft: 0 24px 60px rgba(15, 23, 42, 0.9);
+            --shadow-chip: 0 10px 30px rgba(15, 23, 42, 0.7);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+            background: radial-gradient(circle at top, #1d2438 0, #050816 50%, #020617 100%);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 1100px;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.98));
+            border-radius: 28px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: var(--shadow-soft);
+            padding: 22px 22px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .shell-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 20%, #a5b4fc 0, #6366f1 40%, #4c1d95 100%);
+            box-shadow: 0 12px 30px rgba(79, 70, 229, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .brand-text-main {
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            font-size: 18px;
+        }
+        .brand-text-sub {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .pill {
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.85), rgba(17, 24, 39, 0.95));
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: radial-gradient(circle, #22c55e 0, #16a34a 40%, #14532d 100%);
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.1fr);
+            gap: 18px;
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 16px; }
+            .shell { border-radius: 20px; padding: 18px 16px 20px; }
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        h2 {
+            margin: 0 0 4px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .panel {
+            background: radial-gradient(circle at top left, rgba(51, 65, 85, 0.35) 0, rgba(15, 23, 42, 1) 48%, rgba(15, 23, 42, 1) 100%);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 16px 15px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .panel-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        .tag-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #22c55e, #bbf7d0);
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        .row > * { flex: 1; }
+
+        label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            margin-bottom: 4px;
+            color: var(--muted);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            padding: 9px 11px;
+            background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.98));
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        textarea {
+            border-radius: 14px;
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.4;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #6b7280;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: rgba(129, 140, 248, 0.9);
+            box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.65), 0 18px 35px rgba(15, 23, 42, 0.8);
+        }
+
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.12s ease, opacity 0.12s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: white;
+            box-shadow: 0 14px 30px rgba(79, 70, 229, 0.6);
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 38px rgba(79, 70, 229, 0.7);
+        }
+        .btn-primary:active {
+            transform: translateY(0px) scale(0.98);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.65);
+        }
+
+        .btn-secondary {
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--muted);
+            border: 1px solid rgba(148, 163, 184, 0.5);
+        }
+        .btn-secondary:hover {
+            background: rgba(30, 64, 175, 0.25);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            padding-inline: 8px;
+        }
+
+        .btn-danger {
+            background: rgba(127, 29, 29, 0.9);
+            color: #fecaca;
+            border: 1px solid rgba(248, 113, 113, 0.5);
+        }
+
+        .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .chip {
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: radial-gradient(circle at top left, rgba(30, 64, 175, 0.4), rgba(15, 23, 42, 0.98));
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-chip);
+        }
+
+        .chip-badge {
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: var(--muted);
+        }
+
+        .bordered-section {
+            border-radius: var(--radius-md);
+            border: 1px dashed rgba(148, 163, 184, 0.4);
+            padding: 10px 10px 9px;
+            background: radial-gradient(circle at top left, rgba(51, 65, 85, 0.35), rgba(15, 23, 42, 0.9));
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .status-line {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .status-pill {
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.5);
+        }
+        .status-pill .dot-ok {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #22c55e, #4ade80);
+        }
+        .status-pill .dot-warn {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #facc15, #f97316);
+        }
+
+        .stacked-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 250px;
+            overflow: auto;
+            padding-right: 4px;
+        }
+
+        .resume-card {
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(17, 24, 39, 0.98));
+            padding: 10px 11px 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .resume-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .resume-title {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .resume-email {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .resume-meta {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .resume-roast-preview {
+            font-size: 12px;
+            color: #e5e7eb;
+            max-height: 60px;
+            overflow: hidden;
+        }
+
+        .resume-empty {
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+            padding: 12px 4px 8px;
+        }
+
+        .roast-box {
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            background: radial-gradient(circle at top left, rgba(250, 204, 21, 0.25), rgba(15, 23, 42, 0.96));
+            padding: 10px 11px 9px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: #fef3c7;
+            max-height: 240px;
+            overflow: auto;
+        }
+
+        .roast-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .badge-soft {
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(250, 204, 21, 0.5);
+            background: rgba(23, 37, 84, 0.9);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: #eab308;
+        }
+
+        .helper-text {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .error {
+            color: #fecaca;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <div class="shell-header">
+        <div class="brand">
+            <div class="brand-logo">RR</div>
+            <div>
+                <div class="brand-text-main">Resume Roaster</div>
+                <div class="brand-text-sub">Paste your resume, get a playful AI roast.</div>
+            </div>
+        </div>
+        <div class="pill">
+            <span class="pill-dot"></span>
+            <span id="auth-status-pill">Not signed in</span>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- Left: Auth, API key, new resume form -->
+        <div class="panel">
+            <div class="panel-header-row">
+                <div>
+                    <h2>Get set up</h2>
+                    <p>Create an account, plug in your Gemini API key, then drop in a resume.</p>
+                </div>
+                <div class="tag">
+                    <span class="tag-dot"></span>
+                    <span>Step-by-step</span>
+                </div>
+            </div>
+
+            <!-- Auth -->
+            <div class="bordered-section">
+                <div class="status-line">
+                    <span>1. Account</span>
+                    <span class="status-pill" id="account-status">
+                        <span class="dot-warn"></span>
+                        <span>Guest</span>
+                    </span>
+                </div>
+                <div class="row">
+                    <div>
+                        <label for="username">Username</label>
+                        <input id="username" type="text" placeholder="your-handle" />
+                    </div>
+                    <div>
+                        <label for="email">Email (optional)</label>
+                        <input id="email" type="email" placeholder="you@example.com" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div>
+                        <label for="password">Password</label>
+                        <input id="password" type="password" placeholder="••••••••" />
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button class="btn-primary btn-sm" id="btn-register">Sign up</button>
+                    <button class="btn-secondary btn-sm" id="btn-login">Log in</button>
+                    <button class="btn-ghost btn-sm" id="btn-logout" style="display:none;">Log out</button>
+                    <span class="helper-text" id="auth-helper">New here? Pick a username and password, then hit Sign up.</span>
+                </div>
+                <div class="helper-text error" id="auth-error"></div>
+            </div>
+
+            <!-- Gemini API key -->
+            <div class="bordered-section">
+                <div class="status-line">
+                    <span>2. Gemini API key</span>
+                    <span class="status-pill" id="key-status">
+                        <span class="dot-warn"></span>
+                        <span>Key not set</span>
+                    </span>
+                </div>
+                <div class="row">
+                    <div>
+                        <label for="gemini-key">Personal Gemini key</label>
+                        <input id="gemini-key" type="text" placeholder="Paste your key (kept private per user)" />
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button class="btn-primary btn-sm" id="btn-save-key">Save key</button>
+                    <button class="btn-danger btn-sm" id="btn-clear-key">Remove key</button>
+                    <button class="btn-secondary btn-sm" id="btn-check-key">Refresh status</button>
+                </div>
+                <div class="helper-text" id="key-helper">We use your key only from the backend; it's stored on your account.</div>
+                <div class="helper-text error" id="key-error"></div>
+            </div>
+
+            <!-- New resume form -->
+            <div class="bordered-section">
+                <div class="status-line">
+                    <span>3. Paste your resume</span>
+                    <span class="status-pill">
+                        <span class="dot-ok"></span>
+                        <span>Text only · up to 5000 chars</span>
+                    </span>
+                </div>
+                <div class="row">
+                    <div>
+                        <label for="resume-name">Name</label>
+                        <input id="resume-name" type="text" placeholder="Jane Doe" />
+                    </div>
+                    <div>
+                        <label for="resume-email">Email</label>
+                        <input id="resume-email" type="email" placeholder="jane@company.com" />
+                    </div>
+                </div>
+                <div>
+                    <label for="resume-text">Resume text</label>
+                    <textarea id="resume-text" placeholder="Paste your resume text here..." maxlength="5000"></textarea>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <button class="btn-primary" id="btn-save-resume">Save resume</button>
+                    <span class="helper-text" id="resume-helper">We keep each resume tied to your account only.</span>
+                </div>
+                <div class="helper-text error" id="resume-error"></div>
+            </div>
+        </div>
+
+        <!-- Right: Resume list + roast output -->
+        <div class="panel">
+            <div class="panel-header-row">
+                <div>
+                    <h2>Your resumes & roasts</h2>
+                    <p>Pick a resume, then let Gemini roast it (gently).</p>
+                </div>
+                <div class="chip-badge">Live API client</div>
+            </div>
+
+            <div class="chip-row">
+                <div class="chip">
+                    <span style="width:7px;height:7px;border-radius:999px;background:linear-gradient(135deg,#22c55e,#4ade80);"></span>
+                    <span>Authenticated requests over token auth</span>
+                </div>
+                <div class="chip">
+                    <span style="width:7px;height:7px;border-radius:999px;background:linear-gradient(135deg,#38bdf8,#0ea5e9);"></span>
+                    <span>Roasts stored back on each resume</span>
+                </div>
+            </div>
+
+            <div class="bordered-section" style="gap:12px;">
+                <div class="status-line">
+                    <span>Saved resumes</span>
+                    <button class="btn-secondary btn-sm" id="btn-refresh-resumes">Refresh list</button>
+                </div>
+                <div class="stacked-list" id="resume-list"></div>
+            </div>
+
+            <div class="bordered-section">
+                <div class="status-line">
+                    <span>Roast output</span>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span class="badge-soft" id="roast-badge">Idle</span>
+                        <button class="btn-primary btn-sm" id="btn-roast" disabled>Roast selected resume</button>
+                    </div>
+                </div>
+                <div class="roast-box" id="roast-output">
+                    <div class="roast-header">
+                        <span>Pick a resume on the right and hit roast to see AI feedback.</span>
+                    </div>
+                    <div style="font-size:12px;color:#e5e7eb;">
+                        We aim for a fun, constructive tone  it pokes, but it also helps you improve.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const API_BASE = '/api'; // Because resumes.urls is mounted at '' and the router uses /api/
+
+        let authToken = null;
+        let selectedResumeId = null;
+
+        const $ = (id) => document.getElementById(id);
+
+        const el = {
+            authStatus: $('auth-status-pill'),
+            accountStatus: $('account-status'),
+            keyStatus: $('key-status'),
+
+            username: $('username'),
+            email: $('email'),
+            password: $('password'),
+            geminiKey: $('gemini-key'),
+
+            btnRegister: $('btn-register'),
+            btnLogin: $('btn-login'),
+            btnLogout: $('btn-logout'),
+
+            btnSaveKey: $('btn-save-key'),
+            btnClearKey: $('btn-clear-key'),
+            btnCheckKey: $('btn-check-key'),
+
+            btnSaveResume: $('btn-save-resume'),
+            btnRefreshResumes: $('btn-refresh-resumes'),
+
+            resumeName: $('resume-name'),
+            resumeEmail: $('resume-email'),
+            resumeText: $('resume-text'),
+
+            resumeList: $('resume-list'),
+
+            roastOutput: $('roast-output'),
+            roastBadge: $('roast-badge'),
+            btnRoast: $('btn-roast'),
+
+            authError: $('auth-error'),
+            keyError: $('key-error'),
+            resumeError: $('resume-error'),
+            authHelper: $('auth-helper'),
+            resumeHelper: $('resume-helper'),
+            keyHelper: $('key-helper'),
+        };
+
+        function setAuthState(token, username) {
+            authToken = token;
+            if (token) {
+                localStorage.setItem('rr_token', token);
+                if (username) {
+                    localStorage.setItem('rr_username', username);
+                }
+                el.btnLogout.style.display = 'inline-flex';
+                el.btnLogin.textContent = 'Log in';
+                el.authStatus.textContent = 'Signed in' + (username ? ' · ' + username : '');
+                el.accountStatus.innerHTML = '<span class="dot-ok"></span><span>Authenticated</span>';
+            } else {
+                localStorage.removeItem('rr_token');
+                localStorage.removeItem('rr_username');
+                el.btnLogout.style.display = 'none';
+                el.authStatus.textContent = 'Not signed in';
+                el.accountStatus.innerHTML = '<span class="dot-warn"></span><span>Guest</span>';
+            }
+        }
+
+        function setKeyStatus(hasKey) {
+            if (hasKey) {
+                el.keyStatus.innerHTML = '<span class="dot-ok"></span><span>Key on file</span>';
+            } else {
+                el.keyStatus.innerHTML = '<span class="dot-warn"></span><span>Key not set</span>';
+            }
+        }
+
+        function showError(target, message) {
+            target.textContent = message || '';
+            if (message) {
+                target.classList.add('fade-in');
+                setTimeout(() => target.classList.remove('fade-in'), 200);
+            }
+        }
+
+        async function api(path, options = {}) {
+            const url = API_BASE + path;
+            const headers = Object.assign(
+                { 'Content-Type': 'application/json' },
+                options.headers || {}
+            );
+            if (authToken) {
+                headers['Authorization'] = 'Token ' + authToken;
+            }
+            const response = await fetch(url, {
+                ...options,
+                headers,
+            });
+            const isJson = response.headers.get('content-type')?.includes('application/json');
+            const data = isJson ? await response.json() : null;
+            if (!response.ok) {
+                const msg = data && (data.error || JSON.stringify(data));
+                throw new Error(msg || 'Request failed with status ' + response.status);
+            }
+            return data;
+        }
+
+        async function handleRegister() {
+            showError(el.authError, '');
+            const username = el.username.value.trim();
+            const email = el.email.value.trim();
+            const password = el.password.value;
+
+            if (!username || !password) {
+                showError(el.authError, 'Username and password are required.');
+                return;
+            }
+            try {
+                el.btnRegister.disabled = true;
+                el.btnRegister.textContent = 'Signing up…';
+                const data = await api('/auth/register/', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, email, password }),
+                });
+                setAuthState(data.token, username);
+                el.authHelper.textContent = 'Account created. You are now signed in.';
+                showError(el.authError, '');
+                await refreshKeyStatus();
+                await refreshResumes();
+            } catch (err) {
+                showError(el.authError, err.message);
+            } finally {
+                el.btnRegister.disabled = false;
+                el.btnRegister.textContent = 'Sign up';
+            }
+        }
+
+        async function handleLogin() {
+            showError(el.authError, '');
+            const username = el.username.value.trim();
+            const password = el.password.value;
+            if (!username || !password) {
+                showError(el.authError, 'Username and password are required.');
+                return;
+            }
+            try {
+                el.btnLogin.disabled = true;
+                el.btnLogin.textContent = 'Logging in…';
+                const data = await api('/auth/login/', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password }),
+                });
+                setAuthState(data.token, username);
+                el.authHelper.textContent = 'Welcome back. You are signed in.';
+                showError(el.authError, '');
+                await refreshKeyStatus();
+                await refreshResumes();
+            } catch (err) {
+                showError(el.authError, err.message);
+            } finally {
+                el.btnLogin.disabled = false;
+                el.btnLogin.textContent = 'Log in';
+            }
+        }
+
+        function handleLogout() {
+            setAuthState(null);
+            setKeyStatus(false);
+            el.resumeList.innerHTML = '';
+            selectedResumeId = null;
+            el.btnRoast.disabled = true;
+            el.roastBadge.textContent = 'Idle';
+            el.roastOutput.innerHTML = '<div class="roast-header"><span>Log back in to see your saved resumes and roasts.</span></div>';
+        }
+
+        async function saveKey() {
+            if (!authToken) {
+                showError(el.keyError, 'Sign in first to store a key on your account.');
+                return;
+            }
+            const key = el.geminiKey.value.trim();
+            if (!key) {
+                showError(el.keyError, 'Gemini API key is required.');
+                return;
+            }
+            try {
+                el.btnSaveKey.disabled = true;
+                el.btnSaveKey.textContent = 'Saving…';
+                await api('/auth/gemini-key/', {
+                    method: 'POST',
+                    body: JSON.stringify({ gemini_api_key: key }),
+                });
+                setKeyStatus(true);
+                el.keyHelper.textContent = 'Key saved on your profile.';
+                showError(el.keyError, '');
+            } catch (err) {
+                showError(el.keyError, err.message);
+            } finally {
+                el.btnSaveKey.disabled = false;
+                el.btnSaveKey.textContent = 'Save key';
+            }
+        }
+
+        async function clearKey() {
+            if (!authToken) {
+                showError(el.keyError, 'You need to be signed in to clear a key.');
+                return;
+            }
+            try {
+                el.btnClearKey.disabled = true;
+                el.btnClearKey.textContent = 'Removing…';
+                await api('/auth/gemini-key/', { method: 'DELETE' });
+                setKeyStatus(false);
+                el.keyHelper.textContent = 'Key removed. Set a new one when you are ready.';
+                showError(el.keyError, '');
+            } catch (err) {
+                showError(el.keyError, err.message);
+            } finally {
+                el.btnClearKey.disabled = false;
+                el.btnClearKey.textContent = 'Remove key';
+            }
+        }
+
+        async function refreshKeyStatus() {
+            if (!authToken) {
+                setKeyStatus(false);
+                return;
+            }
+            try {
+                const data = await api('/auth/gemini-key/');
+                setKeyStatus(!!data.has_key);
+            } catch (err) {
+                setKeyStatus(false);
+            }
+        }
+
+        async function saveResume() {
+            showError(el.resumeError, '');
+            if (!authToken) {
+                showError(el.resumeError, 'Sign in first to save a resume.');
+                return;
+            }
+            const name = el.resumeName.value.trim();
+            const email = el.resumeEmail.value.trim();
+            const text = el.resumeText.value.trim();
+
+            if (!name || !email || !text) {
+                showError(el.resumeError, 'Name, email, and resume text are all required.');
+                return;
+            }
+            try {
+                el.btnSaveResume.disabled = true;
+                el.btnSaveResume.textContent = 'Saving…';
+                await api('/resumes/', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, email, resume_text: text }),
+                });
+                el.resumeHelper.textContent = 'Saved. Your resume is now in the list.';
+                showError(el.resumeError, '');
+                el.resumeText.value = '';
+                await refreshResumes();
+            } catch (err) {
+                showError(el.resumeError, err.message);
+            } finally {
+                el.btnSaveResume.disabled = false;
+                el.btnSaveResume.textContent = 'Save resume';
+            }
+        }
+
+        function renderResumes(list) {
+            el.resumeList.innerHTML = '';
+            if (!list.length) {
+                const empty = document.createElement('div');
+                empty.className = 'resume-empty';
+                empty.textContent = 'No resumes yet. Save one on the left to get started.';
+                el.resumeList.appendChild(empty);
+                el.btnRoast.disabled = true;
+                selectedResumeId = null;
+                return;
+            }
+
+            list.forEach((resume) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'resume-card';
+                card.onclick = () => selectResume(resume, card);
+
+                const header = document.createElement('div');
+                header.className = 'resume-header';
+
+                const titleWrap = document.createElement('div');
+                const title = document.createElement('div');
+                title.className = 'resume-title';
+                title.textContent = resume.name;
+                const email = document.createElement('div');
+                email.className = 'resume-email';
+                email.textContent = resume.email;
+                titleWrap.appendChild(title);
+                titleWrap.appendChild(email);
+
+                const meta = document.createElement('div');
+                meta.className = 'resume-meta';
+                const dt = new Date(resume.uploaded_at);
+                meta.textContent = 'Saved ' + dt.toLocaleString();
+
+                header.appendChild(titleWrap);
+                header.appendChild(meta);
+
+                const preview = document.createElement('div');
+                preview.className = 'resume-roast-preview';
+                preview.textContent = resume.roast ? resume.roast : 'No roast yet. Click to roast this resume.';
+
+                card.appendChild(header);
+                card.appendChild(preview);
+
+                el.resumeList.appendChild(card);
+            });
+        }
+
+        let currentCards = [];
+
+        function selectResume(resume, cardElement) {
+            selectedResumeId = resume.id;
+            el.btnRoast.disabled = false;
+            el.roastBadge.textContent = 'Ready to roast';
+            Array.from(el.resumeList.children).forEach((child) => {
+                child.style.outline = 'none';
+                child.style.outlineOffset = '0';
+                child.style.background = 'linear-gradient(145deg, rgba(15,23,42,0.95), rgba(17,24,39,0.98))';
+            });
+            cardElement.style.outline = '2px solid rgba(129, 140, 248, 0.9)';
+            cardElement.style.outlineOffset = '2px';
+            cardElement.style.background = 'linear-gradient(145deg, rgba(30, 64, 175, 0.65), rgba(15, 23, 42, 0.98))';
+
+            if (resume.roast) {
+                el.roastOutput.innerHTML = '<div class="roast-header"><span>Existing roast</span></div>' +
+                    '<div>' + escapeHtml(resume.roast).replace(/\n/g, '<br>') + '</div>';
+            } else {
+                el.roastOutput.innerHTML = '<div class="roast-header"><span>No roast yet. Hit roast to generate one.</span></div>';
+            }
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        async function refreshResumes() {
+            if (!authToken) {
+                el.resumeList.innerHTML = '';
+                return;
+            }
+            try {
+                el.btnRefreshResumes.disabled = true;
+                const data = await api('/resumes/');
+                renderResumes(data);
+            } catch (err) {
+                el.resumeList.innerHTML = '<div class="resume-empty">Failed to load resumes: ' + escapeHtml(err.message) + '</div>';
+            } finally {
+                el.btnRefreshResumes.disabled = false;
+            }
+        }
+
+        async function roastSelected() {
+            if (!authToken) {
+                el.roastOutput.innerHTML = '<div class="roast-header"><span>Please sign in first.</span></div>';
+                return;
+            }
+            if (!selectedResumeId) {
+                el.roastOutput.innerHTML = '<div class="roast-header"><span>Select a resume first.</span></div>';
+                return;
+            }
+            try {
+                el.btnRoast.disabled = true;
+                el.roastBadge.textContent = 'Roasting…';
+                el.roastOutput.innerHTML = '<div class="roast-header"><span>Talking to Gemini…</span></div>';
+                const data = await api(`/resumes/${selectedResumeId}/roast/`, {
+                    method: 'POST',
+                    body: JSON.stringify({}),
+                });
+                const roastText = data.roast || 'No roast text returned.';
+                el.roastBadge.textContent = 'Done';
+                el.roastOutput.innerHTML = '<div class="roast-header"><span>Fresh roast</span></div>' +
+                    '<div>' + escapeHtml(roastText).replace(/\n/g, '<br>') + '</div>';
+                await refreshResumes();
+            } catch (err) {
+                el.roastBadge.textContent = 'Error';
+                el.roastOutput.innerHTML = '<div class="roast-header"><span>Something went wrong</span></div>' +
+                    '<div>' + escapeHtml(err.message) + '</div>';
+            } finally {
+                el.btnRoast.disabled = false;
+            }
+        }
+
+        el.btnRegister.addEventListener('click', handleRegister);
+        el.btnLogin.addEventListener('click', handleLogin);
+        el.btnLogout.addEventListener('click', handleLogout);
+
+        el.btnSaveKey.addEventListener('click', saveKey);
+        el.btnClearKey.addEventListener('click', clearKey);
+        el.btnCheckKey.addEventListener('click', refreshKeyStatus);
+
+        el.btnSaveResume.addEventListener('click', saveResume);
+        el.btnRefreshResumes.addEventListener('click', refreshResumes);
+
+        el.btnRoast.addEventListener('click', roastSelected);
+
+        (async function initFromStorage() {
+            const storedToken = localStorage.getItem('rr_token');
+            const storedUsername = localStorage.getItem('rr_username');
+            if (storedToken) {
+                setAuthState(storedToken, storedUsername || undefined);
+                await refreshKeyStatus();
+                await refreshResumes();
+            }
+        })();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "resumes/base.html" %}
+{% block title %}Resume Roaster · Roast your resume with AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="two-col">
+        <div>
+            <h1>Turn your resume into a roast session.</h1>
+            <p style="margin-top:10px; max-width: 460px;">
+                Paste your resume, let an AI comedian tear it apart (politely), and walk away with
+                concrete suggestions to improve it.
+            </p>
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+                <a href="{% url 'signup_page' %}" class="btn-sm btn-primary">Get started – it’s free</a>
+                <a href="{% url 'login_page' %}" class="btn-sm btn-secondary">I already have an account</a>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);">
+                <div>· Bring your own Gemini API key</div>
+                <div>· Your resumes stay tied to your account only</div>
+                <div>· Roasts are saved so you can revisit them</div>
+            </div>
+        </div>
+        <div style="border-radius:16px;border:1px solid rgba(148,163,184,0.4);padding:16px 14px;background:rgba(15,23,42,0.95);">
+            <h3 style="font-size:14px;margin-bottom:6px;">What the app looks like</h3>
+            <p style="font-size:12px;margin-bottom:12px;">Sign in, paste a resume, click “Roast” – that’s it.</p>
+            <ul style="list-style:none;padding:0;margin:0;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px;">
+                <li>· Clean dashboard for all your resumes and roasts</li>
+                <li>· One-click roast button per resume</li>
+                <li>· Manage your Gemini API key from a dedicated panel</li>
+            </ul>
+            <div style="margin-top:14px;font-size:11px;color:var(--muted);">
+                Ready? Head to the app and try roasting your current CV.
+            </div>
+            <div style="margin-top:10px;">
+                <a href="{% url 'app_dashboard' %}" class="btn-sm btn-secondary">Open the app</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

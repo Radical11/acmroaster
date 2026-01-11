@@ -1,0 +1,68 @@
+{% extends "resumes/base.html" %}
+{% block title %}Log in · Resume Roaster{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:520px;margin:0 auto;">
+    <h1>Welcome back</h1>
+    <p style="margin-top:8px;">Log in to access your resumes, API key and roasts.</p>
+
+    <form id="login-form" style="margin-top:18px;display:flex;flex-direction:column;gap:12px;">
+        <div>
+            <div class="field-label">Username</div>
+            <input id="login-username" class="field-input" type="text" placeholder="your-handle" autocomplete="username" />
+        </div>
+        <div>
+            <div class="field-label">Password</div>
+            <input id="login-password" class="field-input" type="password" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-sm btn-primary" style="margin-top:6px;align-self:flex-start;">Log in</button>
+        <div id="login-error" class="error-text"></div>
+        <div class="helper-text">No account yet? <a href="{% url 'signup_page' %}" style="color:#a5b4fc;">Sign up</a>.</div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function() {
+        const form = document.getElementById('login-form');
+        const usernameInput = document.getElementById('login-username');
+        const passwordInput = document.getElementById('login-password');
+        const errorEl = document.getElementById('login-error');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            errorEl.textContent = '';
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            if (!username || !password) {
+                errorEl.textContent = 'Username and password are required.';
+                return;
+            }
+            try {
+                const btn = form.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                const originalLabel = btn.textContent;
+                btn.textContent = 'Logging in…';
+                const resp = await fetch('/api/auth/login/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    errorEl.textContent = data && data.non_field_errors ? data.non_field_errors.join(' ') : (data.error || 'Login failed.');
+                } else {
+                    localStorage.setItem('rr_token', data.token);
+                    localStorage.setItem('rr_username', username);
+                    window.location.href = '{% url 'app_dashboard' %}';
+                }
+                btn.disabled = false;
+                btn.textContent = originalLabel;
+            } catch (err) {
+                errorEl.textContent = err.message || 'Unexpected error during login.';
+            }
+        });
+    })();
+</script>
+{% endblock %}

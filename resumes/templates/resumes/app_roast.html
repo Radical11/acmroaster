@@ -1,0 +1,182 @@
+{% extends "resumes/base.html" %}
+{% block title %}Roast · Resume Roaster{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Roast</h1>
+    <p style="margin-top:10px;max-width:480px;">
+        Choose one of your saved resumes and let Gemini roast it. We’ll keep things playful but constructive.
+    </p>
+
+    <div class="two-col" style="margin-top:24px;">
+        <section>
+            <h2 style="font-size:16px;">Pick a resume</h2>
+            <p style="margin-top:6px;max-width:360px;">Need to add more? Go to the <a href="{% url 'app_dashboard' %}" style="color:#a5b4fc;">Resumes</a> page first.</p>
+
+            <div style="margin-top:14px;border-radius:var(--radius-md);border:1px solid #e5e7eb;padding:10px 10px 9px;background:#f9fafb;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+                    <span>Your resumes</span>
+                    <button type="button" class="btn-sm btn-secondary" id="btn-refresh">Refresh</button>
+                </div>
+                <div id="resume-list" style="margin-top:10px;max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+        </section>
+
+        <section>
+            <h2 style="font-size:16px;">Roast output</h2>
+            <p style="margin-top:6px;max-width:360px;">We’ll save the roast back on the resume so you can revisit it later.</p>
+
+            <div style="margin-top:14px;border-radius:var(--radius-md);border:1px solid #fde68a;padding:10px 10px 9px;background:#fffbeb;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span style="font-size:12px;color:var(--muted);" id="roast-label">No resume selected</span>
+                    <button type="button" class="btn-sm btn-primary" id="btn-roast" disabled>Roast selected</button>
+                </div>
+                <div id="roast-output" style="margin-top:8px;font-size:13px;color:#fef3c7;max-height:220px;overflow:auto;white-space:pre-wrap;"></div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function() {
+        const API_BASE = '/api';
+        const token = localStorage.getItem('rr_token');
+        if (!token) {
+            window.location.href = '{% url 'login_page' %}';
+            return;
+        }
+
+        const listEl = document.getElementById('resume-list');
+        const btnRefresh = document.getElementById('btn-refresh');
+        const btnRoast = document.getElementById('btn-roast');
+        const roastOutput = document.getElementById('roast-output');
+        const roastLabel = document.getElementById('roast-label');
+
+        let selectedId = null;
+
+        function api(path, options) {
+            const headers = Object.assign({
+                'Content-Type': 'application/json',
+                'Authorization': 'Token ' + token,
+            }, options && options.headers || {});
+            return fetch(API_BASE + path, Object.assign({}, options, { headers }))
+                .then(async (resp) => {
+                    const data = await resp.json().catch(() => null);
+                    if (!resp.ok) {
+                        throw new Error(data && (data.error || JSON.stringify(data)) || 'Request failed');
+                    }
+                    return data;
+                });
+        }
+
+        function renderResumes(list) {
+            listEl.innerHTML = '';
+            selectedId = null;
+            roastOutput.textContent = '';
+            roastLabel.textContent = 'No resume selected';
+            btnRoast.disabled = true;
+
+            if (!list.length) {
+                const div = document.createElement('div');
+                div.textContent = 'No resumes yet. Add one on the Resumes page first.';
+                div.style.fontSize = '12px';
+                div.style.color = 'var(--muted)';
+                listEl.appendChild(div);
+                return;
+            }
+
+            list.forEach((resume) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.style.width = '100%';
+                btn.style.textAlign = 'left';
+                btn.style.border = '1px solid #e5e7eb';
+                btn.style.borderRadius = '12px';
+                btn.style.padding = '8px 9px';
+                btn.style.background = '#ffffff';
+                btn.style.cursor = 'pointer';
+                btn.style.fontSize = '12px';
+                btn.style.color = 'var(--text)';
+                btn.style.display = 'flex';
+                btn.style.flexDirection = 'column';
+                btn.style.gap = '4px';
+
+                const title = document.createElement('div');
+                title.textContent = resume.name + ' · ' + resume.email;
+                title.style.fontWeight = '500';
+
+                const meta = document.createElement('div');
+                meta.style.fontSize = '11px';
+                meta.style.color = 'var(--muted)';
+                const dt = new Date(resume.uploaded_at);
+                meta.textContent = 'Saved ' + dt.toLocaleString();
+
+                const preview = document.createElement('div');
+                preview.style.fontSize = '11px';
+                preview.style.color = '#e5e7eb';
+                preview.textContent = resume.roast ? resume.roast.slice(0, 120) + (resume.roast.length > 120 ? '…' : '') : 'No roast yet.';
+
+                btn.appendChild(title);
+                btn.appendChild(meta);
+                btn.appendChild(preview);
+
+                btn.addEventListener('click', function() {
+                    selectResume(resume, btn);
+                });
+
+                listEl.appendChild(btn);
+            });
+        }
+
+        function selectResume(resume, button) {
+            selectedId = resume.id;
+            roastLabel.textContent = 'Ready to roast: ' + resume.name;
+            btnRoast.disabled = false;
+            Array.from(listEl.children).forEach((child) => {
+                child.style.outline = 'none';
+                child.style.outlineOffset = '0';
+            });
+            button.style.outline = '2px solid rgba(129,140,248,0.95)';
+            button.style.outlineOffset = '1px';
+
+            roastOutput.textContent = resume.roast || 'No roast yet for this resume. Click “Roast selected” to generate one.';
+        }
+
+        btnRefresh.addEventListener('click', function() {
+            api('/resumes/')
+                .then(renderResumes)
+                .catch(() => {
+                    listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">Failed to load resumes.</div>';
+                });
+        });
+
+        btnRoast.addEventListener('click', function() {
+            if (!selectedId) return;
+            roastOutput.textContent = 'Asking Gemini for a roast…';
+            btnRoast.disabled = true;
+            api(`/resumes/${selectedId}/roast/`, { method: 'POST', body: JSON.stringify({}) })
+                .then((data) => {
+                    const roast = data.roast || 'No roast text returned.';
+                    roastOutput.textContent = roast;
+                    return api('/resumes/');
+                })
+                .then(renderResumes)
+                .catch((err) => {
+                    roastOutput.textContent = 'Error: ' + (err.message || 'Failed to roast.');
+                })
+                .finally(() => {
+                    btnRoast.disabled = false;
+                });
+        });
+
+        // Initial load
+        api('/resumes/')
+            .then(renderResumes)
+            .catch(() => {
+                listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">Failed to load resumes.</div>';
+            });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,248 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Resume Roaster{% endblock %}</title>
+    <style>
+:root {
+            --bg: #f5f5f7;
+            --surface: #ffffff;
+            --card: #ffffff;
+            --accent: #2563eb;
+            --accent-strong: #1d4ed8;
+            --accent-soft: rgba(37, 99, 235, 0.08);
+            --border-subtle: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --danger: #b91c1c;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.08);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        a { color: inherit; text-decoration: none; }
+        a:hover { text-decoration: none; }
+
+.shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 24px 22px 56px;
+        }
+
+.nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: #ffffff;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            position: sticky;
+            top: 12px;
+            z-index: 20;
+            backdrop-filter: blur(18px);
+        }
+        .nav-left { display:flex; align-items:center; gap:12px; }
+.logo {
+            width: 32px; height: 32px; border-radius: 999px;
+            background: radial-gradient(circle at 30% 20%, #bfdbfe 0, #2563eb 40%, #1d4ed8 100%);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+            display:flex; align-items:center; justify-content:center;
+            font-weight:600; font-size:14px; color:white;
+        }
+.brand-label-main { font-size: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+        .brand-label-sub { font-size: 11px; color: var(--muted); }
+
+        .nav-links { display:flex; align-items:center; gap:10px; font-size: 13px; }
+        .nav-link {
+            padding: 6px 12px;
+            border-radius: 999px;
+            color: var(--muted);
+            opacity: 0.9;
+        }
+.nav-link-active {
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+            border: 1px solid var(--accent-soft);
+            opacity: 1;
+        }
+
+        .nav-right { display:flex; align-items:center; gap:10px; }
+        .nav-user {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .btn-sm {
+            border-radius: 999px;
+            border: none;
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items:center;
+            gap: 6px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+        }
+.btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #ffffff;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(37, 99, 235, 0.35); }
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--muted);
+            border: 1px solid var(--border-subtle);
+        }
+        .btn-secondary:hover { background: #f3f4f6; }
+
+        .page {
+            margin-top: 32px;
+        }
+
+.card {
+            border-radius: var(--radius-lg);
+            padding: 26px 24px 24px;
+            border: 1px solid var(--border-subtle);
+            background: var(--card);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .two-col {
+            display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:28px; align-items:start;
+        }
+        @media (max-width: 900px) {
+            .shell { padding-inline: 12px; }
+            .nav { border-radius: 18px; }
+            .two-col { grid-template-columns: 1fr; }
+        }
+
+        h1,h2,h3 { margin:0; }
+        h1 { font-size: 28px; letter-spacing: 0.02em; }
+        h2 { font-size: 20px; }
+        p { margin:0; font-size: 14px; color: var(--muted); }
+
+        .field-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+.field-input {
+            width: 100%;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            padding: 9px 11px;
+            background: #ffffff;
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+        }
+        .field-input:focus {
+            border-color: rgba(129, 140, 248, 0.95);
+            box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.75), 0 14px 30px rgba(15, 23, 42, 0.9);
+        }
+        .field-input::placeholder { color: #6b7280; }
+        .field-textarea {
+            border-radius: 14px;
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.4;
+        }
+        .error-text { font-size: 12px; color: #fecaca; margin-top: 4px; }
+        .helper-text { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <header class="nav">
+        <div class="nav-left">
+            <a href="{% url 'landing' %}" style="display:flex;align-items:center;gap:10px;">
+                <div class="logo">RR</div>
+                <div>
+                    <div class="brand-label-main">Resume Roaster</div>
+                    <div class="brand-label-sub">Roast your resume with AI, nicely.</div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-right">
+            <nav class="nav-links">
+                <a href="{% url 'landing' %}" class="nav-link" data-nav="landing">Home</a>
+                <a href="{% url 'app_key' %}" class="nav-link" data-nav="key">API key</a>
+                <a href="{% url 'app_dashboard' %}" class="nav-link" data-nav="resumes">Resumes</a>
+                <a href="{% url 'app_roast' %}" class="nav-link" data-nav="roast">Roast</a>
+            </nav>
+            <div class="nav-user" id="nav-user"></div>
+            <a href="{% url 'login_page' %}" id="nav-login-link" class="nav-link">Login</a>
+            <a href="{% url 'signup_page' %}" id="nav-signup-link" class="btn-sm btn-primary">Sign up</a>
+            <button type="button" id="nav-logout" class="btn-sm btn-secondary" style="display:none;">Log out</button>
+        </div>
+    </header>
+
+    <main class="page">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script>
+    (function() {
+        const path = window.location.pathname;
+        const navLinks = document.querySelectorAll('[data-nav]');
+        navLinks.forEach(link => {
+            const section = link.getAttribute('data-nav');
+            if (section === 'landing' && (path === '/' || path === '')) {
+                link.classList.add('nav-link-active');
+            }
+            if (section === 'key' && path.startsWith('/app/key')) {
+                link.classList.add('nav-link-active');
+            }
+            if (section === 'resumes' && (path === '/app/' || path.startsWith('/app/resumes'))) {
+                link.classList.add('nav-link-active');
+            }
+            if (section === 'roast' && path.startsWith('/app/roast')) {
+                link.classList.add('nav-link-active');
+            }
+        });
+
+        const token = localStorage.getItem('rr_token');
+        const username = localStorage.getItem('rr_username');
+        const navUser = document.getElementById('nav-user');
+        const loginLink = document.getElementById('nav-login-link');
+        const signupLink = document.getElementById('nav-signup-link');
+        const logoutBtn = document.getElementById('nav-logout');
+
+        if (token) {
+            navUser.textContent = username ? `Signed in as ${username}` : 'Signed in';
+            loginLink.style.display = 'none';
+            signupLink.style.display = 'none';
+            logoutBtn.style.display = 'inline-flex';
+        } else {
+            navUser.textContent = '';
+            loginLink.style.display = 'inline-flex';
+            signupLink.style.display = 'inline-flex';
+            logoutBtn.style.display = 'none';
+        }
+
+        logoutBtn && logoutBtn.addEventListener('click', function() {
+            localStorage.removeItem('rr_token');
+            localStorage.removeItem('rr_username');
+            window.location.href = '{% url 'login_page' %}';
+        });
+    })();
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

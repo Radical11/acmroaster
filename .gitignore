@@ -1,0 +1,48 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.env
+.venv
+venv/
+ENV/
+.env.bak
+.env.local
+
+# Editor and OS files
+*.swp
+*.swo
+*.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Django
+*.log
+staticfiles/
+media/
+
+# SQLite database
+*.sqlite3
+
+# Coverage, test, and build artifacts
+htmlcov/
+.tox/
+.nox/
+.coverage*
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+*.egg-info/
+
+# Local settings overrides
+local_settings.py
+
+# Ignore any dotenv-style config files that might contain secrets
+*.env
+.env.*

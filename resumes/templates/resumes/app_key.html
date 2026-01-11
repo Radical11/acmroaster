@@ -1,0 +1,157 @@
+{% extends "resumes/base.html" %}
+{% block title %}API key · Resume Roaster{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:720px;margin:0 auto;">
+    <h1>Gemini API key</h1>
+    <p style="margin-top:10px;max-width:520px;">
+        Connect your personal Gemini API key. We store it per‑account and use it only when you ask us to roast a resume.
+    </p>
+
+    <div style="margin-top:24px;padding:18px 18px 16px;border-radius:14px;border:1px solid #e5e7eb;background:#f9fafb;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+                <div style="font-size:13px;font-weight:500;">Current status</div>
+                <div id="key-helper" class="helper-text">Checking for a saved key…</div>
+            </div>
+            <div id="key-status" style="font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.6);color:var(--muted);">
+                —
+            </div>
+        </div>
+
+        <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px;">
+            <div>
+                <div class="field-label">Gemini API key</div>
+                <input id="gemini-key" class="field-input" type="text" placeholder="Paste your key here" />
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn-sm btn-primary" id="btn-save-key">Save key</button>
+                <button type="button" class="btn-sm btn-secondary" id="btn-clear-key">Remove key</button>
+            </div>
+            <div id="key-error" class="error-text"></div>
+        </div>
+    </div>
+
+    <div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;font-size:12px;color:var(--muted);">
+        <div style="padding:14px 14px 12px;border-radius:12px;border:1px dashed #e5e7eb;background:#ffffff;">
+            <div style="font-weight:500;margin-bottom:4px;">Why we need it</div>
+            <div>We call Gemini directly from the backend when you roast a resume. Your key never touches the browser once saved.</div>
+        </div>
+        <div style="padding:14px 14px 12px;border-radius:12px;border:1px dashed #e5e7eb;background:#ffffff;">
+            <div style="font-weight:500;margin-bottom:4px;">Where to go next</div>
+            <div>After saving your key, head to <a href="{% url 'app_dashboard' %}" style="color:#a5b4fc;">Resumes</a> to add CVs, or straight to <a href="{% url 'app_roast' %}" style="color:#a5b4fc;">Roast</a>.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function() {
+        const API_BASE = '/api';
+        const token = localStorage.getItem('rr_token');
+        if (!token) {
+            window.location.href = '{% url 'login_page' %}';
+            return;
+        }
+
+        const keyStatus = document.getElementById('key-status');
+        const keyInput = document.getElementById('gemini-key');
+        const keyHelper = document.getElementById('key-helper');
+        const keyError = document.getElementById('key-error');
+        const btnSave = document.getElementById('btn-save-key');
+        const btnClear = document.getElementById('btn-clear-key');
+
+        function api(method, body) {
+            return fetch(API_BASE + '/auth/gemini-key/', {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Token ' + token,
+                },
+                body: body ? JSON.stringify(body) : null,
+            }).then(async (resp) => {
+                const data = await resp.json().catch(() => null);
+                if (!resp.ok) {
+                    throw new Error(data && (data.error || JSON.stringify(data)) || 'Request failed');
+                }
+                return data;
+            });
+        }
+
+        function setStatus(hasKey) {
+            if (hasKey) {
+                keyStatus.textContent = 'Key on file';
+                keyStatus.style.borderColor = 'rgba(34,197,94,0.85)';
+                keyStatus.style.color = '#bbf7d0';
+                keyHelper.textContent = 'You have a key saved on this account.';
+            } else {
+                keyStatus.textContent = 'Key not set';
+                keyStatus.style.borderColor = 'rgba(248,113,113,0.85)';
+                keyStatus.style.color = '#fecaca';
+                keyHelper.textContent = 'No key saved yet. Paste one below to enable roasting.';
+            }
+        }
+
+        function showError(msg) {
+            keyError.textContent = msg || '';
+        }
+
+        (function init() {
+            fetch(API_BASE + '/auth/gemini-key/', {
+                headers: { 'Authorization': 'Token ' + token }
+            }).then(async (resp) => {
+                const data = await resp.json().catch(() => null);
+                if (!resp.ok) throw new Error();
+                setStatus(!!(data && data.has_key));
+            }).catch(() => {
+                setStatus(false);
+            });
+        })();
+
+        btnSave.addEventListener('click', function() {
+            showError('');
+            const value = keyInput.value.trim();
+            if (!value) {
+                showError('Please paste your Gemini API key first.');
+                return;
+            }
+            btnSave.disabled = true;
+            const label = btnSave.textContent;
+            btnSave.textContent = 'Saving…';
+            api('POST', { gemini_api_key: value })
+                .then(() => {
+                    setStatus(true);
+                    showError('');
+                })
+                .catch((err) => {
+                    showError(err.message || 'Failed to save key.');
+                })
+                .finally(() => {
+                    btnSave.disabled = false;
+                    btnSave.textContent = label;
+                });
+        });
+
+        btnClear.addEventListener('click', function() {
+            showError('');
+            btnClear.disabled = true;
+            const label = btnClear.textContent;
+            btnClear.textContent = 'Removing…';
+            api('DELETE')
+                .then(() => {
+                    setStatus(false);
+                    showError('');
+                    keyInput.value = '';
+                })
+                .catch((err) => {
+                    showError(err.message || 'Failed to remove key.');
+                })
+                .finally(() => {
+                    btnClear.disabled = false;
+                    btnClear.textContent = label;
+                });
+        });
+    })();
+</script>
+{% endblock %}

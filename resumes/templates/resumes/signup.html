@@ -1,0 +1,74 @@
+{% extends "resumes/base.html" %}
+{% block title %}Sign up · Resume Roaster{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:520px;margin:0 auto;">
+    <h1>Create your account</h1>
+    <p style="margin-top:8px;">One account for your resumes, roasts and API key.</p>
+
+    <form id="signup-form" style="margin-top:18px;display:flex;flex-direction:column;gap:12px;">
+        <div>
+            <div class="field-label">Username</div>
+            <input id="signup-username" class="field-input" type="text" placeholder="your-handle" autocomplete="username" />
+        </div>
+        <div>
+            <div class="field-label">Email (optional)</div>
+            <input id="signup-email" class="field-input" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div>
+            <div class="field-label">Password</div>
+            <input id="signup-password" class="field-input" type="password" placeholder="••••••••" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn-sm btn-primary" style="margin-top:6px;align-self:flex-start;">Sign up</button>
+        <div id="signup-error" class="error-text"></div>
+        <div class="helper-text">Already have an account? <a href="{% url 'login_page' %}" style="color:#a5b4fc;">Log in</a>.</div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function() {
+        const form = document.getElementById('signup-form');
+        const usernameInput = document.getElementById('signup-username');
+        const emailInput = document.getElementById('signup-email');
+        const passwordInput = document.getElementById('signup-password');
+        const errorEl = document.getElementById('signup-error');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            errorEl.textContent = '';
+            const username = usernameInput.value.trim();
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            if (!username || !password) {
+                errorEl.textContent = 'Username and password are required.';
+                return;
+            }
+            try {
+                const btn = form.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                const originalLabel = btn.textContent;
+                btn.textContent = 'Creating account…';
+                const resp = await fetch('/api/auth/register/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    errorEl.textContent = data && data.error ? data.error : 'Sign up failed.';
+                } else {
+                    localStorage.setItem('rr_token', data.token);
+                    localStorage.setItem('rr_username', username);
+                    window.location.href = '{% url 'app_dashboard' %}';
+                }
+                btn.disabled = false;
+                btn.textContent = originalLabel;
+            } catch (err) {
+                errorEl.textContent = err.message || 'Unexpected error during sign up.';
+            }
+        });
+    })();
+</script>
+{% endblock %}
